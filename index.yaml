@@ -2,6 +2,16 @@ apiVersion: v1
 entries:
   webshell:
   - apiVersion: v2
+    appVersion: 0.6.0
+    created: "2026-12-24T12:05:12.743027744Z"
+    description: A Helm chart to deploy a webshell environment (code-server + Docker-in-Docker)
+    digest: 89291b0f2389433e31b05265c548c7a9ceb334ade8b443d62b85d7150d13a317
+    name: webshell
+    type: application
+    urls:
+    - https://github.com/songlaa/webshell-env/releases/download/webshell-0.6.0/webshell-0.6.0.tgz
+    version: 0.6.0
+  - apiVersion: v2
     appVersion: 0.5.21
     created: "2026-01-08T14:24:37.731368464Z"
     description: A Helm chart to deploy a webshell environment
@@ -101,4 +111,4 @@ entries:
     urls:
     - https://github.com/songlaa/webshell-env/releases/download/webshell-0.5.12/webshell-0.5.12.tgz
     version: 0.5.12
-generated: "2026-01-08T14:24:37.731404782Z"
+generated: "2026-12-24T12:05:12.743082365Z"
