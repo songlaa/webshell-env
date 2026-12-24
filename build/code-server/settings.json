@@ -1,0 +1,14 @@
+{
+  "workbench.startupEditor": "none",
+  "workbench.colorTheme": "Default Dark Modern",
+  "telemetry.telemetryLevel": "off",
+  "update.mode": "none",
+  "extensions.autoCheckUpdates": false,
+  "terminal.integrated.defaultProfile.linux": "bash",
+  "terminal.integrated.cwd": "/home/project",
+  "security.workspace.trust.enabled": false,
+  "files.exclude": {
+    "**/.tls": true
+  },
+  "chat.disableAIFeatures": true
+}

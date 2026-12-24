@@ -34,4 +34,4 @@ jobs:
           context: build
           push: true
           tags: |
-            ghcr.io/songlaa/theia:pr-${{ github.event.pull_request.number }}
+            ghcr.io/songlaa/webshell:pr-${{ github.event.pull_request.number }}

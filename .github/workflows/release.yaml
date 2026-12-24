@@ -38,4 +38,4 @@ jobs:
           context: build
           push: true
           tags: |
-            ghcr.io/songlaa/theia:${{ steps.get_version.outputs.VERSION }}
+            ghcr.io/songlaa/webshell:${{ steps.get_version.outputs.VERSION }}

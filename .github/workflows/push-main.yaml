@@ -56,4 +56,4 @@ jobs:
           context: build
           push: true
           tags: |
-            ghcr.io/songlaa/theia:latest
+            ghcr.io/songlaa/webshell:latest

@@ -13,7 +13,7 @@ reset:
   enabled: true
   schedule: 0 */1 * * *
 
-theia:
+ide:
   persistence: 
     enabled: false
 

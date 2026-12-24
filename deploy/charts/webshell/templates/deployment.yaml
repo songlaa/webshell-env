@@ -58,13 +58,11 @@ spec:
           mountPath: /home/project
       containers:
         - name: {{ .Chart.Name }}
-          image: "{{ .Values.theia.image.repository }}:{{ .Values.theia.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.ide.image.repository }}:{{ .Values.ide.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
           - name: USER
             value: {{ .Values.user }}
-          - name: THEIA_WEBVIEW_EXTERNAL_ENDPOINT
-            value: {{ .Values.theia.webview_url | quote }}
           - name: CLUSTER_K8S_API_HOST
             value: {{ .Values.cluster_k8s_api_host | quote }}
           ports:
@@ -72,7 +70,7 @@ spec:
               containerPort: 3000
               protocol: TCP
           resources:
-            {{- toYaml .Values.theia.resources | nindent 12 }}
+            {{- toYaml .Values.ide.resources | nindent 12 }}
           volumeMounts:
           - name: shared-data
             mountPath: /home/project
@@ -82,9 +80,18 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           args:
           - --registry-mirror=https://mirror.gcr.io
+          {{- with .Values.dind.mtu }}
+          # match the pod network MTU, otherwise large packets from containers get dropped
+          - --mtu={{ . }}
+          - --default-network-opt=bridge=com.docker.network.driver.mtu={{ . }}
+          {{- end }}
           env:
           - name: DOCKER_TLS_CERTDIR
             value: /home/project/.tls
+          {{- if and .Values.dind.mtu .Values.dind.rootless }}
+          - name: DOCKERD_ROOTLESS_ROOTLESSKIT_MTU
+            value: {{ .Values.dind.mtu | quote }}
+          {{- end }}
           ports:
           - containerPort: 2376
             protocol: TCP
@@ -150,7 +157,7 @@ spec:
             path: daemon.json
       {{- end }}
       - name: shared-data
-      {{- if .Values.theia.persistence.enabled }}
+      {{- if .Values.ide.persistence.enabled }}
         persistentVolumeClaim:
           claimName: {{ include "webshell.fullname" . }}
       {{- else }}

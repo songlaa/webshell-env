@@ -1,4 +1,4 @@
-{{- if .Values.theia.persistence.enabled -}}
+{{- if .Values.ide.persistence.enabled -}}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -12,8 +12,8 @@ spec:
   - ReadWriteOnce
   resources:
     requests:
-      storage: "{{ .Values.theia.persistence.pvcsize }}"
-{{- if .Values.theia.persistence.storageclass }}
-  storageClassName: {{ .Values.theia.persistence.storageclass }}
+      storage: "{{ .Values.ide.persistence.pvcsize }}"
+{{- if .Values.ide.persistence.storageclass }}
+  storageClassName: {{ .Values.ide.persistence.storageclass }}
 {{- end }}
 {{- end }}

@@ -12,10 +12,9 @@ cluster_k8s_api_host: api.training.cluster.songlaa.ch
 image:
   pullPolicy: IfNotPresent
 
-theia:
-  webview_url: "{{uuid}}.webview.{{hostname}}"
+ide:
   image:
-    repository: ghcr.io/songlaa/theia
+    repository: ghcr.io/songlaa/webshell
     # Overrides the image tag whose default is the chart appVersion.
     tag: ""
   resources:
@@ -38,10 +37,12 @@ init:
   command:
   - sh
   - -c
-  - echo Welcome to the songlaa theia ide > /home/project/welcome 
+  - echo Welcome to the songlaa webshell > /home/project/welcome 
 
 dind:
   enabled: true
+  # MTU of the pod network (e.g. 1450 with Cilium on Hetzner private networks); empty = Docker default 1500
+  mtu: ""
   rootless: true
   image:
     repository: docker

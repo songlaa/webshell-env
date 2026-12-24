@@ -1,44 +1,8 @@
-# Builder stage
-FROM node:22-bookworm AS build-stage
+# Webshell image based on code-server (https://github.com/coder/code-server)
+FROM debian:bookworm-slim
 
-# install required tools to build the application
-RUN apt-get update && \ 
-    apt-get install -y git jq libxkbfile-dev libsecret-1-dev
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gnupg && rm -rf /var/lib/apt/lists/*
 
-# renovate: datasource=github-tags depName=eclipse-theia/theia-blueprint
-ARG THEIA_VERSION=v1.64.100
-
-WORKDIR /tmp
-RUN git clone --depth 1 --branch ${THEIA_VERSION} https://github.com/eclipse-theia/theia-blueprint.git
-
-WORKDIR /home/theia
-RUN cp -r /tmp/theia-blueprint/* .
-COPY package.json.songlaa .
-COPY preload.html ./applications/browser/resources/preload.html
-# COPY branding-util.tsx ./theia-extensions/product/src/browser/branding-util.tsx
-
-# customize package.json
-RUN jq 'del(.theiaPlugins)' package.json > package.json.tmp && \
-    jq -s '.[0] * .[1]' package.json.songlaa package.json.tmp > package.json
-
-# Remove unnecesarry files for the browser application
-# Download plugins and build application production mode
-# Use yarn autoclean to remove unnecessary files from package dependencies
-RUN yarn --pure-lockfile && \
-    yarn build:extensions && \
-    yarn download:plugins && \
-    yarn browser build && \
-    yarn && \
-    yarn autoclean --init && \
-    echo *.ts >> .yarnclean && \
-    echo *.ts.map >> .yarnclean && \
-    echo *.spec.* >> .yarnclean && \
-    yarn autoclean --force && \
-    yarn cache clean && \
-    rm -r applications/electron theia-extensions/launcher theia-extensions/updater node_modules
-
-# Production stage uses a small base image
-FROM node:22-bookworm-slim as production-stage
 
 # renovate: datasource=github-tags depName=argoproj/argo-cd
 ARG ARGOCD_VERSION=v3.1.7
@@ -58,23 +22,23 @@ ARG KUSTOMIZE_VERSION=v5.3.0
 # renovate: datasource=github-tags depName=kubernetes/minikube
 ARG MINIKUBE_VERSION=v1.37.0
 # renovate: datasource=github-tags depName=aquasecurity/trivy
-ARG TRIVY_VERSION=v0.66.0
+ARG TRIVY_VERSION=v0.77.0
 # renovate: datasource=github-tags depName=tektoncd/cli
 ARG TEKTON_VERSION=v0.42.0
 # renovate: datasource=github-tags depName=kubevirt/kubevirt
 ARG VIRTCTL_VERSION=v1.6.1
 
-# Create theia user and directories
-# Application will be copied to /home/theia
-# Default workspace is located at /home/project
-RUN adduser --system --group --home /home/theia theia
-RUN chmod g+rw /home && \
+# renovate: datasource=github-releases depName=coder/code-server
+ARG CODE_SERVER_VERSION=v4.151.0
+
+# User and workspace (/home/project is the persistent volume)
+RUN adduser --system --group --home /home/songlaa --shell /bin/bash songlaa && \
+    chmod g+rw /home && \
     mkdir -p /home/project && \
-    chown -R theia:theia /home/theia && \
-    chown -R theia:theia /home/project
+    chown -R songlaa:songlaa /home/songlaa /home/project
 
 RUN apt-get update && \
-    apt-get install -y git openssh-client bash nano libsecret-1-0 dnsutils \
+    apt-get install -y git openssh-client bash nano dnsutils \
                        grep vim tree p7zip figlet curl bash-completion unzip ca-certificates gnupg jq mariadb-client lsof watch && \
     install -m 0755 -d /etc/apt/keyrings && \
     curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg && \
@@ -122,29 +86,26 @@ RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash && \
     install -m 755 cosign-linux-amd64 /usr/local/bin/cosign && rm cosign-linux-amd64
 # sudo mv cosign-linux-amd64 /usr/local/bin/cosign
 # sudo chmod +x /usr/local/bin/cosign
-ENV HOME /home/theia
-WORKDIR /home/theia
+# code-server (VS Code in the browser)
+RUN curl -fsSL -o /tmp/code-server.deb "https://github.com/coder/code-server/releases/download/${CODE_SERVER_VERSION}/code-server_${CODE_SERVER_VERSION#v}_amd64.deb" && \
+    apt-get install -y /tmp/code-server.deb && rm /tmp/code-server.deb && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+ENV HOME=/home/songlaa
+WORKDIR /home/songlaa
 
 RUN for CMD in helm kubectl; do ${CMD} completion bash > /usr/share/bash-completion/completions/$CMD; done && \
     terraform -install-autocomplete
 
-# Copy application from builder-stage
-COPY --from=build-stage --chown=theia:theia /home/theia /home/theia
-
 EXPOSE 3000
+ENV SHELL=/bin/bash
 
-# Specify default shell for Theia and the Built-In plugins directory
-ENV SHELL=/bin/bash \
-    THEIA_DEFAULT_PLUGINS=local-dir:/home/theia/plugins \
-    USE_LOCAL_GIT=true
+USER songlaa
+COPY --chown=songlaa bashrc /home/songlaa/.bashrc
+COPY --chown=songlaa profile /home/songlaa/.profile
+COPY --chown=songlaa create_kubeconfig.sh /home/songlaa/create_kubeconfig.sh
+COPY --chown=songlaa code-server/settings.json /home/songlaa/.local/share/code-server/User/settings.json
 
-# Switch to Theia user
-USER theia
-COPY --chown=theia bashrc /home/theia/.bashrc
-COPY --chown=theia profile /home/theia/.profile
-COPY --chown=theia create_kubeconfig.sh /home/theia/create_kubeconfig.sh
-
-RUN cd /home/theia && \
+RUN cd /home/songlaa && \
     curl -fsSLO https://github.com/kubernetes-sigs/krew/releases/latest/download/krew-linux_amd64.tar.gz && \
     tar zxvf krew-linux_amd64.tar.gz && \
     ./krew-linux_amd64 install krew && \
@@ -152,10 +113,13 @@ RUN cd /home/theia && \
     export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH" && \
     for PLUGIN in ctx ns cert-manager cilium get-all modify-secret tree view-secret neat; do kubectl krew install $PLUGIN; done
 
-WORKDIR /home/theia/applications/browser
+# Extensions from Open VSX (VS Code already includes JSON, shell, Dockerfile, Markdown, Python syntax)
+RUN for EXT in redhat.vscode-yaml hashicorp.terraform ms-azuretools.vscode-docker; do \
+      code-server --install-extension "$EXT"; \
+    done
 
-# Launch the backend application via node
-ENTRYPOINT [ "node", "/home/theia/applications/browser/lib/backend/main.js" ]
+WORKDIR /home/project
 
-# Arguments passed to the application
-CMD [ "/home/project", "--hostname=0.0.0.0" ]
+# Authentication is done by the ingress (basic auth); the port proxy is available at /proxy/<port>/
+ENTRYPOINT ["code-server", "--bind-addr=0.0.0.0:3000", "--auth=none", "--disable-telemetry", "--disable-update-check", "--disable-workspace-trust", "--disable-getting-started-override"]
+CMD ["/home/project"]

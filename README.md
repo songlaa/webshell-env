@@ -1,10 +1,17 @@
-# theia-env
+# webshell-env
 
-Creates a theia based webshell runtime in kubernetes itself
+Creates a browser-based webshell for trainees in Kubernetes: [code-server](https://github.com/coder/code-server) (VS Code in the browser) with docker, kubectl, helm, trivy, cosign and more, plus a Docker-in-Docker sidecar.
+
+* Authentication is done by the ingress (basic auth), code-server runs with `--auth=none`.
+* Ports of the workspace are reachable in the browser through the code-server proxy: `https://<host>/proxy/<port>/`.
+* Extensions come from [Open VSX](https://open-vsx.org/) and are installed in the image (`build/Dockerfile`), user settings in `build/code-server/settings.json` (telemetry and AI chat disabled).
+* Releases: pushing to `main` publishes the Helm chart (bump `version` in `Chart.yaml`), a tag `webshell-<version>` builds `ghcr.io/songlaa/webshell:<version>`.
 
 ## Docker in Docker
 
 Docker in Docker (dind) can be enabled. If the rootless image is chosen dind.rootless must be set to true as well.
+
+Set `dind.mtu` to the MTU of the pod network (e.g. `1450` with Cilium on Hetzner private networks). Docker uses 1500 by default; with a smaller pod MTU, large packets from containers are dropped and downloads from some hosts (e.g. GitHub) hang.
 
 Persistency for dind can be enabled, with rootless mode an init container fixes ownership of docker data dir (moved from standard dir) to match fsgroup and rootless uid (1000). fsgroup (1000) is aligned to work with dind rootless.
 
@@ -16,7 +23,7 @@ This script can be started locally to build and test.
 pushd build
 ./build.sh
 popd
-docker run --rm -p 3000:3000 --name theia songlaa/theia
+docker run --rm -p 3000:3000 --name webshell songlaa/webshell
 ```
 
 To build and push the image to the docker.io registry, use the `push` argument, the deployment however uses ghcr.io by default:
@@ -69,18 +76,18 @@ popd
 or if you want to use the locally build image and template with `kind` :
 
 ```bash
-kind load docker-image songlaa/theia
+kind load docker-image songlaa/webshell
 pushd deploy/charts/webshell
-helm upgrade --install --namespace mystudent webshell . -f values.yaml -f values-local-dev.yaml --set theia.image.repository=songlaa/theia --set theia.image.tag=latest
+helm upgrade --install --namespace mystudent webshell . -f values.yaml -f values-local-dev.yaml --set ide.image.repository=songlaa/webshell --set ide.image.tag=latest
 popd
 ```
 
 For rootfull node change image name (remove -rootless) and set dind.rootless=false:
 
 ```bash
-kind load docker-image songlaa/theia
+kind load docker-image songlaa/webshell
 pushd deploy/charts/webshell
-helm upgrade --install --namespace mystudent webshell . -f values.yaml -f values-local-dev.yaml --set theia.image.repository=songlaa/theia --set theia.image.tag=latest --set dind.image.tag=29.0.1-dind --set dind.rootless=false
+helm upgrade --install --namespace mystudent webshell . -f values.yaml -f values-local-dev.yaml --set ide.image.repository=songlaa/webshell --set ide.image.tag=latest --set dind.image.tag=29.0.1-dind --set dind.rootless=false
 popd
 ```
 
@@ -96,4 +103,4 @@ Edit the amount of student you need and run the setup.sh script against a kubern
 
 If everthing is deployed you will have file in your home dir which contains all the different urls with the login informations
 
-The student can use docker und kubectl directly in against their namespace where theia is deployed (e.g. student1)
+The student can use docker und kubectl directly against their namespace where the webshell is deployed (e.g. student1)

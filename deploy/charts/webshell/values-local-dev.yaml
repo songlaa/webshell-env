@@ -18,7 +18,7 @@ ingress: # Make sure this fits your environment!
      hosts:
        - localhost
 
-theia:
+ide:
   persistence:
     storageclass: standard
     enabled: true

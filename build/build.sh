@@ -1,7 +1,7 @@
 #!/bin/bash
 
 export ORG="songlaa"
-export APP="theia"
+export APP="webshell"
 
 cleanup() {
     echo -e "\nCleanup:\n"

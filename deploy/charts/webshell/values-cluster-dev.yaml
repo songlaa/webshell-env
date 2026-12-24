@@ -15,7 +15,7 @@ ingress: # Make sure this fits your environment!
    - hosts:
        - mystudent.training.cluster.songlaa.com
 
-theia:
+ide:
   persistence:
     storageclass: longhorn
     enabled: true

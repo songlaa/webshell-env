@@ -24,7 +24,7 @@ if [ ! -f "~/.kube/config" ]; then
   kubectl config set-context local --cluster "local" --user "local"
   kubectl config set-context local --namespace="$USER"
 
-  /home/theia/create_kubeconfig.sh
+  "$HOME/create_kubeconfig.sh"
 fi
 
 clear && figlet -w 120 welcome @ songlaa
