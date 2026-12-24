@@ -10,5 +10,6 @@
   "files.exclude": {
     "**/.tls": true
   },
-  "chat.disableAIFeatures": true
+  "chat.disableAIFeatures": true,
+  "workbench.secondarySideBar.defaultVisibility": "hidden"
 }

@@ -14,7 +14,7 @@ export DOCKER_CERT_PATH=/home/project/.tls/client
 
 alias k=kubectl
 complete -o default -F __start_kubectl k
-complete -C /usr/bin/terraform terraform
+complete -C /usr/local/bin/terraform terraform
 
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 
