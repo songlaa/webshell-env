@@ -17,6 +17,10 @@ ide:
     repository: ghcr.io/songlaa/webshell
     # Overrides the image tag whose default is the chart appVersion.
     tag: ""
+  # additional environment variables of the IDE container, e.g. the endpoint of a shared LLM:
+  # - name: OLLAMA_HOST
+  #   value: http://ollama.ai.svc:11434
+  extraEnv: []
   resources:
     limits:
       cpu: 500m

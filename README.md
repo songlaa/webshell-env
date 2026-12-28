@@ -1,10 +1,11 @@
 # webshell-env
 
-Creates a browser-based webshell for trainees in Kubernetes: [code-server](https://github.com/coder/code-server) (VS Code in the browser) with docker, kubectl, helm, trivy, cosign and more, plus a Docker-in-Docker sidecar.
+Creates a browser-based webshell for trainees in Kubernetes: [code-server](https://github.com/coder/code-server) (VS Code in the browser) with docker, kubectl, helm, trivy, cosign, k8sgpt, kubectl-ai and more, plus a Docker-in-Docker sidecar.
 
 * Authentication is done by the ingress (basic auth), code-server runs with `--auth=none`.
 * Ports of the workspace are reachable in the browser through the code-server proxy: `https://<host>/proxy/<port>/`.
 * Extensions come from [Open VSX](https://open-vsx.org/) and are installed in the image (`build/Dockerfile`), user settings in `build/code-server/settings.json` (telemetry and AI chat disabled).
+* `ide.extraEnv` adds environment variables to the IDE container, e.g. `OLLAMA_HOST` and `OPENAI_BASE_URL` of a shared LLM for k8sgpt and kubectl-ai.
 * Releases: pushing to `main` publishes the Helm chart (bump `version` in `Chart.yaml`), a tag `webshell-<version>` builds `ghcr.io/songlaa/webshell:<version>`.
 
 ## Docker in Docker

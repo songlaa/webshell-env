@@ -65,6 +65,9 @@ spec:
             value: {{ .Values.user }}
           - name: CLUSTER_K8S_API_HOST
             value: {{ .Values.cluster_k8s_api_host | quote }}
+          {{- with .Values.ide.extraEnv }}
+          {{- toYaml . | nindent 10 }}
+          {{- end }}
           ports:
             - name: web
               containerPort: 3000

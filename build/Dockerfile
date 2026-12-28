@@ -21,6 +21,10 @@ ARG TERRAFORM_VERSION=v1.17.3
 ARG TFLINT_VERSION=v0.66.0
 # renovate: datasource=github-releases depName=kubernetes-sigs/krew
 ARG KREW_VERSION=v0.5.0
+# renovate: datasource=github-releases depName=k8sgpt-ai/k8sgpt
+ARG K8SGPT_VERSION=v0.4.41
+# renovate: datasource=github-releases depName=gke-labs/kubectl-ai
+ARG KUBECTL_AI_VERSION=v0.0.31
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -51,6 +55,8 @@ RUN curl -fsSL -o /usr/local/bin/kubectl "https://dl.k8s.io/release/${KUBECTL_VE
     unzip -q -o /tmp/terraform.zip terraform -d /usr/local/bin && \
     unzip -q -o /tmp/tflint.zip tflint -d /usr/local/bin && \
     rm /tmp/*.zip && \
+    curl -fsSL "https://github.com/k8sgpt-ai/k8sgpt/releases/download/${K8SGPT_VERSION}/k8sgpt_Linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin k8sgpt && \
+    curl -fsSL "https://github.com/gke-labs/kubectl-ai/releases/download/${KUBECTL_AI_VERSION}/kubectl-ai_Linux_x86_64.tar.gz" | tar -xz -C /usr/local/bin kubectl-ai && \
     chmod 755 /usr/local/bin/* && \
     kubectl completion bash > /usr/share/bash-completion/completions/kubectl && \
     helm completion bash > /usr/share/bash-completion/completions/helm
