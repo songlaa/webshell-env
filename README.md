@@ -105,3 +105,5 @@ Edit the amount of student you need and run the setup.sh script against a kubern
 If everthing is deployed you will have file in your home dir which contains all the different urls with the login informations
 
 The student can use docker und kubectl directly against their namespace where the webshell is deployed (e.g. student1)
+
+The downloadable `kubeconfig.yaml` connects to the Kubernetes API on port 443. It contains a snapshot of the webshell pod's projected service-account token, so it is not a permanent credential and can become invalid. If it stops working, run `~/create_kubeconfig.sh` in the webshell terminal and download the newly generated `kubeconfig.yaml` again.

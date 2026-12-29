@@ -9,7 +9,7 @@ apiVersion: v1
 clusters:
 - cluster:
     certificate-authority-data: ${CA}
-    server: https://${CLUSTER_K8S_API_HOST}:6443
+    server: https://${CLUSTER_K8S_API_HOST}:443
   name: songlaa-training-cluster
 contexts:
 - context:
